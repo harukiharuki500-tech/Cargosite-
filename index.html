@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">NexCargo - Олон улсын ачаа тээвэр</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+--bg:#0a0a1a;--bg2:#0f0f2a;--bg3:#14142e;--card:#1a1a35;--card2:#1f1f3d;
+--border:#2a2a50;--blue:#6366f1;--blue2:#818cf8;--purple:#a855f7;
+--cyan:#06b6d4;--green:#10b981;--red:#ef4444;--orange:#f59e0b;
+--yellow:#eab308;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+--glow:0 0 20px rgba(99,102,241,0.3);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:var(--blue);border-radius:10px;}
+.hidden{display:none!important;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-30px);}to{opacity:1;transform:translateX(0);}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+@keyframes bounceIn{0%{transform:scale(0.8);opacity:0;}60%{transform:scale(1.05);}100%{transform:scale(1);opacity:1;}}
+@keyframes neonPulse{0%,100%{text-shadow:0 0 10px var(--blue),0 0 20px var(--blue);}50%{text-shadow:0 0 20px var(--blue),0 0 40px var(--blue),0 0 60px var(--purple);}}
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;}
+.loader-logo{font-size:2.5rem;font-weight:900;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:neonPulse 2s infinite;}
+.loader-bar{width:200px;height:3px;background:var(--border);border-radius:10px;overflow:hidden;}
+.loader-fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:10px;transition:width 0.1s;}
+.loader-text{color:var(--text2);font-size:0.85rem;animation:pulse 1.5s infinite;}
+/* NOTIF */
+#notif{position:fixed;top:20px;right:20px;z-index:9888;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+.notif-item{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px 18px;min-width:260px;max-width:320px;display:flex;align-items:center;gap:12px;animation:slideIn 0.3s ease;box-shadow:0 8px 32px rgba(0,0,0,0.4);pointer-events:all;}
+.notif-item.success{border-left:3px solid var(--green);}
+.notif-item.error{border-left:3px solid var(--red);}
+.notif-item.info{border-left:3px solid var(--blue);}
+.notif-item.success .notif-icon{color:var(--green);}
+.notif-item.error .notif-icon{color:var(--red);}
+.notif-item.info .notif-icon{color:var(--blue);}
+.notif-icon{font-size:1.1rem;flex-shrink:0;}
+.notif-text{flex:1;font-size:0.85rem;}
+/* LOCK SCREEN */
+#lockScreen{position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(99,102,241,0.15) 0%,transparent 50%),radial-gradient(ellipse at 80% 50%,rgba(168,85,247,0.1) 0%,transparent 50%),var(--bg);z-index:8000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.lock-card{background:rgba(26,26,53,0.9);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:24px;padding:40px;width:100%;max-width:420px;animation:bounceIn 0.5s ease;box-shadow:0 24px 64px rgba(0,0,0,0.6);}
+.lock-logo{text-align:center;margin-bottom:28px;}
+.lock-logo-icon{width:70px;height:70px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 14px;animation:float 3s ease-in-out infinite;box-shadow:var(--glow);}
+.lock-logo h1{font-size:1.7rem;font-weight:800;background:linear-gradient(135deg,var(--blue2),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.lock-logo p{color:var(--text2);font-size:0.82rem;margin-top:4px;}
+.lock-attempts{font-size:0.8rem;color:var(--red);margin-top:10px;min-height:18px;text-align:center;}
+.lock-timer{font-size:0.82rem;color:var(--orange);margin-top:6px;text-align:center;font-family:monospace;}
+/* TRACK PAGE */
+#trackPage{min-height:100vh;background:radial-gradient(ellipse at top,rgba(99,102,241,0.1) 0%,transparent 50%),var(--bg);}
+.track-header{background:rgba(26,26,53,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.track-logo{display:flex;align-items:center;gap:10px;}
+.track-logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.track-logo-text{font-size:1.25rem;font-weight:800;background:linear-gradient(135deg,var(--blue2),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.track-hero{padding:50px 20px 36px;text-align:center;max-width:700px;margin:0 auto;}
+.track-hero h1{font-size:clamp(1.6rem,5vw,2.8rem);font-weight:900;margin-bottom:10px;background:linear-gradient(135deg,#fff,var(--blue2),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.track-hero p{color:var(--text2);font-size:clamp(0.88rem,2.5vw,1.05rem);margin-bottom:32px;}
+.search-box{background:rgba(26,26,53,0.8);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,0.4);}
+.search-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.search-tab{flex:1;padding:9px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:0.83rem;font-weight:500;border-radius:10px;cursor:pointer;transition:all 0.3s;font-family:'Inter',sans-serif;}
+.search-tab.active{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border-color:transparent;box-shadow:var(--glow);}
+.search-row{display:flex;gap:10px;}
+.search-row .form-input{flex:1;}
+.result-section{max-width:900px;margin:0 auto;padding:0 20px 60px;}
+.result-card{background:rgba(26,26,53,0.8);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:18px;animation:fadeIn 0.4s ease;}
+.result-card-title{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--blue2);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.status-hero{display:flex;align-items:center;gap:18px;margin-bottom:20px;flex-wrap:wrap;}
+.status-icon-big{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+.status-info h2{font-size:1.3rem;font-weight:800;margin-bottom:4px;}
+.status-info p{color:var(--text2);font-size:0.88rem;}
+.track-num{font-size:0.8rem;color:var(--text3);margin-top:4px;font-family:monospace;}
+.progress-wrap{margin:20px 0;}
+.progress-label{display:flex;justify-content:space-between;margin-bottom:8px;}
+.progress-label span{font-size:0.8rem;color:var(--text2);}
+.progress-bar{height:8px;background:var(--bg2);border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width 1s ease;}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;}
+.info-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.info-item-label{font-size:0.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px;}
+.info-item-value{font-size:0.9rem;font-weight:600;}
+.timeline{position:relative;padding-left:28px;}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--blue),var(--purple),transparent);}
+.tl-item{position:relative;padding-bottom:20px;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-dot{position:absolute;left:-24px;width:18px;height:18px;border-radius:50%;border:2px solid var(--blue);background:var(--bg2);display:flex;align-items:center;justify-content:center;}
+.tl-dot.active{background:linear-gradient(135deg,var(--blue),var(--purple));border-color:var(--purple);box-shadow:0 0 10px rgba(99,102,241,0.5);}
+.tl-dot.done{background:var(--green);border-color:var(--green);}
+.tl-content{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;}
+.tl-content h4{font-size:0.88rem;font-weight:600;margin-bottom:3px;}
+.tl-time{font-size:0.72rem;color:var(--text3);margin-top:5px;}
+.cargo-img{width:100%;max-height:240px;object-fit:cover;border-radius:12px;border:1px solid var(--border);}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:0.75rem;font-weight:600;}
+.badge-blue{background:rgba(99,102,241,0.2);color:var(--blue2);border:1px solid rgba(99,102,241,0.3);}
+.badge-green{background:rgba(16,185,129,0.2);color:var(--green);border:1px solid rgba(16,185,129,0.3);}
+.badge-orange{background:rgba(245,158,11,0.2);color:var(--orange);border:1px solid rgba(245,158,11,0.3);}
+.badge-red{background:rgba(239,68,68,0.2);color:var(--red);border:1px solid rgba(239,68,68,0.3);}
+.badge-purple{background:rgba(168,85,247,0.2);color:var(--purple);border:1px solid rgba(168,85,247,0.3);}
+.badge-cyan{background:rgba(6,182,212,0.2);color:var(--cyan);border:1px solid rgba(6,182,212,0.3);}
+.badge-yellow{background:rgba(234,179,8,0.2);color:var(--yellow);border:1px solid rgba(234,179,8,0.3);}
+/* FORMS */
+.form-group{margin-bottom:18px;}
+.form-label{display:block;color:var(--text2);font-size:0.78rem;font-weight:600;margin-bottom:7px;text-transform:uppercase;letter-spacing:0.05em;}
+.form-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:12px 15px;color:var(--text);font-size:0.92rem;font-family:'Inter',sans-serif;transition:all 0.3s;outline:none;}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(99,102,241,0.15);}
+.form-input::placeholder{color:var(--text3);}
+.form-textarea{resize:vertical;min-height:80px;}
+.input-icon-wrap{position:relative;}
+.input-icon-wrap .form-input{padding-left:42px;}
+.input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:0.95rem;}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 22px;border:none;border-radius:11px;font-size:0.92rem;font-weight:600;cursor:pointer;transition:all 0.3s;font-family:'Inter',sans-serif;text-decoration:none;white-space:nowrap;}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;box-shadow:var(--glow);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(99,102,241,0.4);}
+.btn-secondary{background:var(--card2);color:var(--text2);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--blue);color:var(--text);}
+.btn-success{background:linear-gradient(135deg,var(--green),#059669);color:#fff;}
+.btn-danger{background:linear-gradient(135deg,var(--red),#dc2626);color:#fff;}
+.btn-warning{background:linear-gradient(135deg,var(--orange),#d97706);color:#fff;}
+.btn-sm{padding:7px 14px;font-size:0.8rem;}
+.btn-icon{width:34px;height:34px;padding:0;border-radius:9px;}
+.btn-full{width:100%;}
+/* ADMIN */
+#adminPage{display:flex;min-height:100vh;}
+.sidebar{width:256px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;transition:transform 0.3s ease;overflow-y:auto;}
+.sidebar-logo{padding:20px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sidebar-logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.sidebar-logo-text{font-size:1.15rem;font-weight:800;background:linear-gradient(135deg,var(--blue2),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;word-break:break-all;line-height:1.2;}
+.sidebar-nav{flex:1;padding:14px 10px;}
+.sidebar-section-title{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);padding:8px 10px 5px;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:11px;cursor:pointer;transition:all 0.2s;color:var(--text2);font-size:0.88rem;font-weight:500;margin-bottom:2px;border:1px solid transparent;}
+.nav-item:hover{background:var(--card);color:var(--text);}
+.nav-item.active{background:linear-gradient(135deg,rgba(99,102,241,0.2),rgba(168,85,247,0.15));color:var(--blue2);border-color:rgba(99,102,241,0.2);}
+.nav-item i{width:18px;text-align:center;font-size:0.95rem;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:0.68rem;padding:2px 6px;border-radius:10px;font-weight:700;}
+.sidebar-footer{padding:14px 10px;border-top:1px solid var(--border);}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;background:var(--card);}
+.sidebar-avatar{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:0.95rem;flex-shrink:0;}
+.sidebar-user-info{flex:1;min-width:0;}
+.sidebar-user-info h4{font-size:0.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-user-info p{font-size:0.72rem;color:var(--text3);}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:199;}
+.admin-main{margin-left:256px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.admin-topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:12px;}
+.topbar-left{display:flex;align-items:center;gap:14px;min-width:0;}
+.hamburger{display:none;background:transparent;border:none;color:var(--text);font-size:1.2rem;cursor:pointer;padding:5px;flex-shrink:0;}
+.topbar-title{font-size:1.05rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.clock-display{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:0.78rem;color:var(--text2);font-family:monospace;white-space:nowrap;}
+.admin-content{flex:1;padding:24px;overflow-x:hidden;}
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;position:relative;overflow:hidden;transition:all 0.3s;}
+.stat-card:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:var(--glow);}
+.stat-card::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;opacity:0.1;}
+.stat-card.blue::before{background:var(--blue);}
+.stat-card.purple::before{background:var(--purple);}
+.stat-card.green::before{background:var(--green);}
+.stat-card.orange::before{background:var(--orange);}
+.stat-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:12px;}
+.stat-card.blue .stat-icon{background:rgba(99,102,241,0.2);color:var(--blue2);}
+.stat-card.purple .stat-icon{background:rgba(168,85,247,0.2);color:var(--purple);}
+.stat-card.green .stat-icon{background:rgba(16,185,129,0.2);color:var(--green);}
+.stat-card.orange .stat-icon{background:rgba(245,158,11,0.2);color:var(--orange);}
+.stat-num{font-size:1.9rem;font-weight:800;margin-bottom:3px;}
+.stat-label{font-size:0.8rem;color:var(--text2);}
+.stat-change{font-size:0.74rem;margin-top:6px;display:flex;align-items:center;gap:4px;}
+.stat-change.up{color:var(--green);}.stat-change.down{color:var(--red);}
+/* TABLE */
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;}
+.table-header{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+.table-header h3{font-size:0.95rem;font-weight:700;}
+.table-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.table-filters .form-input{padding:8px 12px;font-size:0.82rem;}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{background:var(--bg2);padding:11px 14px;text-align:left;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text3);white-space:nowrap;}
+td{padding:12px 14px;border-top:1px solid var(--border);font-size:0.85rem;vertical-align:middle;}
+tr:hover td{background:rgba(99,102,241,0.04);}
+.table-actions{display:flex;gap:5px;}
+.table-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.pagination{display:flex;gap:5px;}
+.page-btn{width:32px;height:32px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text2);cursor:pointer;font-size:0.82rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-family:'Inter',sans-serif;}
+.page-btn:hover,.page-btn.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+/* CHART */
+.chart-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:20px;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;}
+.chart-title{font-size:0.88rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.simple-chart{display:flex;align-items:flex-end;gap:7px;height:130px;}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;}
+.chart-bar{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(to top,var(--blue),var(--purple));transition:height 0.8s ease;}
+.donut-wrap{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:0.78rem;}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;width:100%;max-width:620px;max-height:90vh;overflow-y:auto;animation:bounceIn 0.3s ease;box-shadow:0 24px 64px rgba(0,0,0,0.6);}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);z-index:1;}
+.modal-head h3{font-size:1.05rem;font-weight:700;}
+.modal-close{background:var(--bg2);border:1px solid var(--border);color:var(--text2);width:30px;height:30px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.88rem;transition:all 0.2s;}
+.modal-close:hover{border-color:var(--red);color:var(--red);}
+.modal-body{padding:24px;}
+.modal-foot{padding:18px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.upload-area{border:2px dashed var(--border);border-radius:11px;padding:24px;text-align:center;cursor:pointer;transition:all 0.3s;color:var(--text2);}
+.upload-area:hover{border-color:var(--blue);color:var(--text);}
+.upload-area i{font-size:1.8rem;color:var(--blue2);margin-bottom:8px;display:block;}
+.img-preview{width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:10px;border:1px solid var(--border);}
+.status-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+.status-config-card{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty-state i{font-size:2.5rem;margin-bottom:12px;color:var(--border);}
+.empty-state p{font-size:0.88rem;}
+.section-head{margin-bottom:20px;}
+.section-head h2{font-size:1.3rem;font-weight:800;}
+.section-head p{color:var(--text2);font-size:0.85rem;margin-top:3px;}
+.feature-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;max-width:900px;margin:0 auto;padding:0 20px 50px;}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px;text-align:center;transition:all 0.3s;}
+.feature-card:hover{transform:translateY(-3px);}
+.feature-card-icon{font-size:1.8rem;margin-bottom:10px;}
+.feature-card h4{font-size:0.9rem;font-weight:600;margin-bottom:5px;}
+.feature-card p{font-size:0.78rem;color:var(--text2);}
+/* RESPONSIVE */
+@media(max-width:1100px){.stat-grid{grid-template-columns:repeat(2,1fr);}.chart-grid{grid-template-columns:1fr;}}
+@media(max-width:900px){.admin-main{margin-left:0;}.sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.sidebar-overlay.open{display:block;}.hamburger{display:flex!important;align-items:center;}}
+@media(max-width:640px){
+.stat-grid{grid-template-columns:1fr 1fr;}
+.admin-content{padding:14px;}
+.admin-topbar{padding:12px 14px;}
+.table-header{padding:14px;}
+th,td{padding:9px 11px;}
+.track-hero{padding:36px 14px 28px;}
+.search-row{flex-direction:column;}
+.info-grid{grid-template-columns:1fr 1fr;}
+.modal{max-width:100%;}
+.modal-body{padding:18px;}
+.form-row-2{grid-template-columns:1fr;}
+.clock-display{display:none;}
+.feature-cards{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:420px){
+.stat-grid{grid-template-columns:1fr;}
+.info-grid{grid-template-columns:1fr;}
+.feature-cards{grid-template-columns:1fr;}
+.lock-card{padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo" id="loaderLogoText"><i class="fas fa-cube"></i> NexCargo</div>
+  <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+  <div class="loader-text">Систем ачаалж байна...</div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notif"></div>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen" class="hidden">
+  <div class="lock-card">
+    <div class="lock-logo">
+      <div class="lock-logo-icon"><i class="fas fa-cube"></i></div>
+      <h1 id="lockLogoName">NexCargo</h1>
+      <p>Удирдлагын систем — Зөвхөн эрх бүхий хэрэглэгч</p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Нэвтрэх нэр</label>
+      <div class="input-icon-wrap">
+        <i class="fas fa-user input-icon"></i>
+        <input type="text" class="form-input" id="lockUser" placeholder="Нэвтрэх нэрээ оруулна уу" autocomplete="username" onkeydown="if(event.key==='Enter')doSecureLogin()">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Нууц үг</label>
+      <div class="input-icon-wrap">
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" class="form-input" id="lockPass" placeholder="Нууц үгээ оруулна уу" autocomplete="current-password" onkeydown="if(event.key==='Enter')doSecureLogin()" style="padding-right:44px;">
+        <i class="fas fa-eye" id="toggleEye" style="position:absolute;right:13px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--text3);" onclick="togglePassView()"></i>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" id="lockBtn" onclick="doSecureLogin()"><i class="fas fa-unlock-alt"></i> Нэвтрэх</button>
+    <div class="lock-attempts" id="lockAttempts"></div>
+    <div class="lock-timer" id="lockTimer"></div>
+    <div style="text-align:center;margin-top:18px;">
+      <button class="btn btn-secondary btn-sm" onclick="goToTrack()"><i class="fas fa-arrow-left"></i> Хянах хуудас руу буцах</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRACK PAGE -->
+<div id="trackPage" class="hidden">
+  <header class="track-header">
+    <div class="track-logo">
+      <div class="track-logo-icon"><i class="fas fa-cube"></i></div>
+      <span class="track-logo-text" id="trackLogoName">NexCargo</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-secondary btn-sm" onclick="goToLockScreen()"><i class="fas fa-shield-alt"></i> Админ</button>
+    </div>
+  </header>
+  <div class="track-hero">
+    <h1><i class="fas fa-satellite-dish" style="font-size:0.7em;"></i> Ачаа хянах систем</h1>
+    <p id="trackHeroDesc">Таны ачааны байршил болон төлөвийг бодит цагт хянах боломжтой</p>
+    <div class="search-box">
+      <div class="search-tabs">
+        <button class="search-tab active" id="tabTrack" onclick="switchSearchTab('track')"><i class="fas fa-barcode"></i> Трак дугаар</button>
+        <button class="search-tab" id="tabPhone" onclick="switchSearchTab('phone')"><i class="fas fa-phone"></i> Утасны дугаар</button>
+      </div>
+      <div class="search-row">
+        <div class="input-icon-wrap" style="flex:1;">
+          <i class="fas fa-search input-icon"></i>
+          <input type="text" class="form-input" id="searchInput" placeholder="Трак дугаараа оруулна уу..." style="padding-left:42px;" onkeydown="if(event.key==='Enter')doSearch()">
+        </div>
+        <button class="btn btn-primary" onclick="doSearch()" style="flex-shrink:0;"><i class="fas fa-search"></i> Хайх</button>
+      </div>
+    </div>
+  </div>
+  <div class="result-section" id="trackResult"></div>
+  <div class="feature-cards">
+    <div class="feature-card" style="border-color:rgba(99,102,241,0.3);">
+      <div class="feature-card-icon">🛰️</div>
+      <h4 id="fc0t">Бодит цагийн мэдээлэл</h4>
+      <p id="fc0d">Ачааны байршлыг бодит цагт хянах</p>
+    </div>
+    <div class="feature-card" style="border-color:rgba(168,85,247,0.3);">
+      <div class="feature-card-icon">🔔</div>
+      <h4 id="fc1t">Мэдэгдэл авах</h4>
+      <p id="fc1d">Төлөв өөрчлөгдөхөд мэдэгдэл</p>
+    </div>
+    <div class="feature-card" style="border-color:rgba(6,182,212,0.3);">
+      <div class="feature-card-icon">🌍</div>
+      <h4 id="fc2t">Олон улсын тээвэр</h4>
+      <p id="fc2d">Дэлхийн олон оронд хүргэлт</p>
+    </div>
+    <div class="feature-card" style="border-color:rgba(16,185,129,0.3);">
+      <div class="feature-card-icon">🔒</div>
+      <h4 id="fc3t">Аюулгүй тээвэр</h4>
+      <p id="fc3d">Найдвартай хүргэлт</p>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="adminPage" class="hidden">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><i class="fas fa-cube"></i></div>
+      <span class="sidebar-logo-text" id="sidebarLogoName">NexCargo</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Үндсэн цэс</div>
+      <div class="nav-item active" onclick="showSection('dashboard')"><i class="fas fa-th-large"></i> Хяналтын самбар</div>
+      <div class="nav-item" onclick="showSection('shipments')"><i class="fas fa-boxes"></i> Илгээмжүүд <span class="nav-badge" id="navBadge">0</span></div>
+      <div class="nav-item" onclick="showSection('add')"><i class="fas fa-plus-circle"></i> Илгээмж нэмэх</div>
+      <div class="sidebar-section-title" style="margin-top:10px;">Удирдлага</div>
+      <div class="nav-item" onclick="showSection('branches')"><i class="fas fa-map-marker-alt"></i> Салбар удирдах</div>
+      <div class="nav-item" onclick="showSection('status')"><i class="fas fa-tags"></i> Статус удирдах</div>
+      <div class="nav-item" onclick="showSection('customers')"><i class="fas fa-users"></i> Хэрэглэгчид</div>
+      <div class="nav-item" onclick="showSection('reports')"><i class="fas fa-chart-bar"></i> Тайлан</div>
+      <div class="sidebar-section-title" style="margin-top:10px;">Систем</div>
+      <div class="nav-item" onclick="showSection('sitesettings')"><i class="fas fa-globe"></i> Сайтын тохиргоо</div>
+      <div class="nav-item" onclick="showSection('security')"><i class="fas fa-shield-alt"></i> Нэвтрэх мэдээлэл</div>
+      <div class="nav-item" onclick="showSection('settings')"><i class="fas fa-cog"></i> Тохиргоо</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar"><i class="fas fa-user-shield"></i></div>
+        <div class="sidebar-user-info">
+          <h4 id="sidebarUsername">Админ</h4>
+          <p>Системийн эрх</p>
+        </div>
+        <button style="background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;" onclick="doLogout()" title="Гарах"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title" id="topbarTitle">Хяналтын самбар</span>
+      </div>
+      <div class="topbar-right">
+        <div class="clock-display" id="clockDisplay">--:--:--</div>
+        <button class="btn btn-secondary btn-sm" onclick="goToTrack()"><i class="fas fa-external-link-alt"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+    <div class="admin-content">
+
+      <!-- DASHBOARD -->
+      <div id="sec-dashboard">
+        <div class="section-head"><h2>Хяналтын самбар</h2><p>Нийт системийн үзүүлэлтүүд</p></div>
+        <div class="stat-grid">
+          <div class="stat-card blue"><div class="stat-icon"><i class="fas fa-boxes"></i></div><div class="stat-num" id="statTotal">0</div><div class="stat-label">Нийт илгээмж</div><div class="stat-change up"><i class="fas fa-arrow-up"></i> 12% энэ сар</div></div>
+          <div class="stat-card purple"><div class="stat-icon"><i class="fas fa-shipping-fast"></i></div><div class="stat-num" id="statActive">0</div><div class="stat-label">Тээвэрлэлтийн дундах</div><div class="stat-change up"><i class="fas fa-arrow-up"></i> 8% энэ сар</div></div>
+          <div class="stat-card green"><div class="stat-icon"><i class="fas fa-check-circle"></i></div><div class="stat-num" id="statDone">0</div><div class="stat-label">Хүргэгдсэн</div><div class="stat-change up"><i class="fas fa-arrow-up"></i> 15% энэ сар</div></div>
+          <div class="stat-card orange"><div class="stat-icon"><i class="fas fa-exclamation-circle"></i></div><div class="stat-num" id="statWait">0</div><div class="stat-label">Хүлээгдэж буй</div><div class="stat-change down"><i class="fas fa-arrow-down"></i> 3% энэ сар</div></div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card"><div class="chart-title"><i class="fas fa-chart-bar" style="color:var(--blue)"></i> Илгээмжийн тоо (7 хоног)</div><div class="simple-chart" id="weekChart"></div><div style="display:flex;gap:14px;margin-top:10px;" id="weekLabels"></div></div>
+          <div class="chart-card"><div class="chart-title"><i class="fas fa-chart-pie" style="color:var(--purple)"></i> Статусаар</div><div class="donut-wrap"><svg width="110" height="110" viewBox="0 0 120 120" id="donutChart"><circle cx="60" cy="60" r="45" fill="none" stroke="var(--border)" stroke-width="18"/></svg><div class="donut-legend" id="donutLegend"></div></div></div>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><h3><i class="fas fa-clock" style="color:var(--blue)"></i> Сүүлийн илгээмжүүд</h3><button class="btn btn-secondary btn-sm" onclick="showSection('shipments')">Бүгдийг харах <i class="fas fa-arrow-right"></i></button></div>
+          <div class="table-wrap"><table><thead><tr><th>Трак дугаар</th><th>Статус</th><th>Салбар</th><th>Байршил</th><th>Огноо</th><th>Үйлдэл</th></tr></thead><tbody id="recentTable"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- SHIPMENTS -->
+      <div id="sec-shipments" class="hidden">
+        <div class="section-head"><h2>Илгээмжүүд</h2><p>Бүх илгээмжийн жагсаалт</p></div>
+        <div class="table-card">
+          <div class="table-header">
+            <h3><i class="fas fa-boxes" style="color:var(--blue)"></i> Бүх илгээмжүүд</h3>
+            <div class="table-filters">
+              <div class="input-icon-wrap"><i class="fas fa-search input-icon"></i><input type="text" class="form-input" id="shipSearch" placeholder="Хайх..." style="padding-left:34px;min-width:140px;" oninput="filterShipments()"></div>
+              <select class="form-input form-select" id="shipFilter" onchange="filterShipments()" style="min-width:130px;"><option value="">Бүх статус</option><option>Бэлдэж байна</option><option>Агуулахад ирсэн</option><option>Тээвэрлэлтийн дундах</option><option>Агаарын тээвэр</option><option>Гааль бүрдүүлэлт</option><option>Орон нутгийн хүргэлт</option><option>Хүргэгдсэн</option></select>
+              <select class="form-input form-select" id="branchFilter" onchange="filterShipments()" style="min-width:130px;"><option value="">Бүх салбар</option></select>
+              <button class="btn btn-primary btn-sm" onclick="showSection('add')"><i class="fas fa-plus"></i> Нэмэх</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>#</th><th>Трак №</th><th>Утас</th><th>Статус</th><th>Салбар</th><th>Байршил</th><th>Огноо</th><th>Очих огноо</th><th>Жин</th><th>Үйлдэл</th></tr></thead><tbody id="shipTable"></tbody></table></div>
+          <div class="table-foot"><span id="shipCount" style="color:var(--text2);font-size:0.82rem;"></span><div class="pagination" id="shipPagination"></div></div>
+        </div>
+      </div>
+
+      <!-- ADD -->
+      <div id="sec-add" class="hidden">
+        <div class="section-head"><h2>Илгээмж нэмэх</h2><p>Шинэ илгээмжийн мэдээллийг оруулна уу</p></div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:800px;">
+          <div class="form-row-2" id="addFormGrid">
+            <div class="form-group"><label class="form-label">Трак дугаар</label><div class="input-icon-wrap"><i class="fas fa-barcode input-icon"></i><input type="text" class="form-input" id="fTrak" placeholder="Хоосон = автомат" style="padding-left:42px;"></div></div>
+            <div class="form-group"><label class="form-label">Салбар</label><select class="form-input form-select" id="fBranch"><option value="">-- Салбар сонгох --</option></select></div>
+            <div class="form-group"><label class="form-label">Илгээгчийн нэр</label><input type="text" class="form-input" id="fSender" placeholder="Нэр"></div>
+            <div class="form-group"><label class="form-label">Илгээгчийн утас</label><input type="text" class="form-input" id="fSenderPhone" placeholder="+976 9999-9999"></div>
+            <div class="form-group"><label class="form-label">Хүлээн авагчийн нэр</label><input type="text" class="form-input" id="fReceiver" placeholder="Нэр"></div>
+            <div class="form-group"><label class="form-label">Хүлээн авагчийн утас</label><input type="text" class="form-input" id="fReceiverPhone" placeholder="+976 9999-9999"></div>
+            <div class="form-group"><label class="form-label">Гарах байршил</label><input type="text" class="form-input" id="fFrom" placeholder="Улаанбаатар, Монгол"></div>
+            <div class="form-group"><label class="form-label">Очих байршил</label><input type="text" class="form-input" id="fTo" placeholder="Бээжин, Хятад"></div>
+            <div class="form-group"><label class="form-label">Одоогийн байршил</label><input type="text" class="form-input" id="fLocation" placeholder="Улаанбаатар нисэх"></div>
+            <div class="form-group"><label class="form-label">Статус</label><select class="form-input form-select" id="fStatus"><option>Бэлдэж байна</option><option>Агуулахад ирсэн</option><option>Тээвэрлэлтийн дундах</option><option>Агаарын тээвэр</option><option>Гааль бүрдүүлэлт</option><option>Орон нутгийн хүргэлт</option><option>Хүргэгдсэн</option></select></div>
+            <div class="form-group"><label class="form-label">Илгээсэн огноо</label><input type="date" class="form-input" id="fDate"></div>
+            <div class="form-group"><label class="form-label">Очих огноо</label><input type="date" class="form-input" id="fDelivery"></div>
+            <div class="form-group"><label class="form-label">Жин (кг)</label><input type="number" class="form-input" id="fWeight" placeholder="2.5"></div>
+            <div class="form-group"><label class="form-label">Хэмжээ</label><input type="text" class="form-input" id="fDimensions" placeholder="30x20x15 см"></div>
+            <div class="form-group"><label class="form-label">Бараа нэр</label><input type="text" class="form-input" id="fGoods" placeholder="Цахилгаан бараа..."></div>
+            <div class="form-group"><label class="form-label">Тэмдэглэл</label><textarea class="form-input form-textarea" id="fNote" placeholder="Нэмэлт мэдээлэл..."></textarea></div>
+          </div>
+          <div class="form-group"><label class="form-label">Ачааны зураг</label><div class="upload-area" onclick="document.getElementById('fImg').click()"><i class="fas fa-cloud-upload-alt"></i><p>Зураг оруулахын тулд дарна уу</p><small style="color:var(--text3);">PNG, JPG, WEBP</small></div><input type="file" id="fImg" accept="image/*" class="hidden" onchange="previewImg(this,'imgPreview')"><img id="imgPreview" class="img-preview hidden"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-primary" onclick="addShipment()"><i class="fas fa-plus"></i> Нэмэх</button><button class="btn btn-secondary" onclick="clearForm()"><i class="fas fa-times"></i> Цэвэрлэх</button></div>
+        </div>
+      </div>
+
+      <!-- BRANCHES -->
+      <div id="sec-branches" class="hidden">
+        <div class="section-head"><h2>Салбар удирдах</h2><p>Компанийн салбаруудыг нэмэх, устгах</p></div>
+        <div style="display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;">
+          <input type="text" class="form-input" id="branchNameInput" placeholder="Салбарын нэр (жишээ: Баянхонгор салбар)" style="max-width:320px;">
+          <button class="btn btn-primary btn-sm" onclick="addBranch()"><i class="fas fa-plus"></i> Нэмэх</button>
+        </div>
+        <div class="table-card"><div class="table-wrap"><table><thead><tr><th>#</th><th>Салбарын нэр</th><th>Илгээмж тоо</th><th>Үйлдэл</th></tr></thead><tbody id="branchTable"></tbody></table></div></div>
+      </div>
+
+      <!-- STATUS -->
+      <div id="sec-status" class="hidden">
+        <div class="section-head"><h2>Статус удирдах</h2><p>Илгээмжийн статусуудыг харах</p></div>
+        <div class="status-list">
+          <div class="status-config-card"><span class="badge badge-blue"><i class="fas fa-box"></i> Бэлдэж байна</span><span style="color:var(--green);font-size:0.78rem;"><i class="fas fa-check"></i> Идэвхтэй</span></div>
+          <div class="status-config-card"><span class="badge badge-purple"><i class="fas fa-warehouse"></i> Агуулахад ирсэн</span><span style="color:var(--green);font-size:0.78rem;"><i class="fas fa-check"></i> Идэвхтэй</span></div>
+          <div class="status-config-card"><span class="badge badge-cyan"><i class="fas fa-truck"></i> Тээвэрлэлтийн дундах</span><span style="color:var(--green);font-size:0.78rem;"><i class="fas fa-check"></i> Идэвхтэй</span></div>
+          <div class="status-config-card"><span class="badge badge-yellow"><i class="fas fa-plane"></i> Агаарын тээвэр</span><span style="color:var(--green);font-size:0.78rem;"><i class="fas fa-check"></i> Идэвхтэй</span></div>
+          <div class="status-config-card"><span class="badge badge-orange"><i class="fas fa-file-alt"></i> Гааль бүрдүүлэлт</span><span style="color:var(--green);font-size:0.78rem;"><i class="fas fa-check"></i> Идэвхтэй</span></div>
+          <div class="status-config-card"><span class="badge badge-blue"><i class="fas fa-motorcycle"></i> Орон нутгийн хүргэлт</span><span style="color:var(--green);font-size:0.78rem;"><i class="fas fa-check"></i> Идэвхтэй</span></div>
+          <div class="status-config-card"><span class="badge badge-green"><i class="fas fa-check-double"></i> Хүргэгдсэн</span><span style="color:var(--green);font-size:0.78rem;"><i class="fas fa-check"></i> Идэвхтэй</span></div>
+        </div>
+      </div>
+
+      <!-- CUSTOMERS -->
+      <div id="sec-customers" class="hidden">
+        <div class="section-head"><h2>Хэрэглэгчид</h2><p>Ачаа илгээсэн хэрэглэгчдийн жагсаалт</p></div>
+        <div class="table-card">
+          <div class="table-header"><h3><i class="fas fa-users" style="color:var(--blue)"></i> Хэрэглэгчид</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>#</th><th>Нэр</th><th>Утас</th><th>Илгээмж тоо</th><th>Сүүлийн огноо</th><th>Үйлдэл</th></tr></thead><tbody id="customerTable"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="sec-reports" class="hidden">
+        <div class="section-head"><h2>Тайлан</h2><p>Системийн ерөнхий тайлан</p></div>
+        <div class="stat-grid">
+          <div class="stat-card blue"><div class="stat-icon"><i class="fas fa-weight"></i></div><div class="stat-num" id="repWeight">0</div><div class="stat-label">Нийт жин (кг)</div></div>
+          <div class="stat-card purple"><div class="stat-icon"><i class="fas fa-route"></i></div><div class="stat-num" id="repRoutes">0</div><div class="stat-label">Чиглэлийн тоо</div></div>
+          <div class="stat-card green"><div class="stat-icon"><i class="fas fa-user-check"></i></div><div class="stat-num" id="repCustomers">0</div><div class="stat-label">Хэрэглэгч тоо</div></div>
+          <div class="stat-card orange"><div class="stat-icon"><i class="fas fa-percentage"></i></div><div class="stat-num" id="repRate">0%</div><div class="stat-label">Хүргэлтийн хувь</div></div>
+        </div>
+      </div>
+
+      <!-- SITE SETTINGS -->
+      <div id="sec-sitesettings" class="hidden">
+        <div class="section-head"><h2>Сайтын тохиргоо</h2><p>Хянах хуудасны мэдээллийг өөрчлөх</p></div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:700px;">
+          <div class="form-group"><label class="form-label">Компанийн нэр (logo)</label><input type="text" class="form-input" id="setCompanyName" placeholder="NexCargo"></div>
+          <div class="form-group"><label class="form-label">Гарчиг мэдээлэл (track hero)</label><input type="text" class="form-input" id="setHeroDesc"></div>
+          <div style="margin-bottom:12px;font-size:0.82rem;color:var(--blue2);font-weight:700;">— Онцлог карт #1</div>
+          <div class="form-row-2"><div class="form-group"><label class="form-label">Гарчиг</label><input type="text" class="form-input" id="fc0tIn"></div><div class="form-group"><label class="form-label">Тайлбар</label><input type="text" class="form-input" id="fc0dIn"></div></div>
+          <div style="margin-bottom:12px;font-size:0.82rem;color:var(--blue2);font-weight:700;">— Онцлог карт #2</div>
+          <div class="form-row-2"><div class="form-group"><label class="form-label">Гарчиг</label><input type="text" class="form-input" id="fc1tIn"></div><div class="form-group"><label class="form-label">Тайлбар</label><input type="text" class="form-input" id="fc1dIn"></div></div>
+          <div style="margin-bottom:12px;font-size:0.82rem;color:var(--blue2);font-weight:700;">— Онцлог карт #3</div>
+          <div class="form-row-2"><div class="form-group"><label class="form-label">Гарчиг</label><input type="text" class="form-input" id="fc2tIn"></div><div class="form-group"><label class="form-label">Тайлбар</label><input type="text" class="form-input" id="fc2dIn"></div></div>
+          <div style="margin-bottom:12px;font-size:0.82rem;color:var(--blue2);font-weight:700;">— Онцлог карт #4</div>
+          <div class="form-row-2"><div class="form-group"><label class="form-label">Гарчиг</label><input type="text" class="form-input" id="fc3tIn"></div><div class="form-group"><label class="form-label">Тайлбар</label><input type="text" class="form-input" id="fc3dIn"></div></div>
+          <button class="btn btn-primary" onclick="saveSiteSettings()"><i class="fas fa-save"></i> Хадгалах</button>
+        </div>
+      </div>
+
+      <!-- SECURITY -->
+      <div id="sec-security" class="hidden">
+        <div class="section-head"><h2>Нэвтрэх мэдээлэл</h2><p>Нэвтрэх нэр болон нууц үгийг өөрчлөх</p></div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:480px;">
+          <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:14px;margin-bottom:20px;font-size:0.82rem;color:var(--red);">
+            <i class="fas fa-exclamation-triangle"></i> Солисны дараа заавал тэмдэглэж авна уу! Мартвал системд нэвтэрч чадахгүй болно.
+          </div>
+          <div class="form-group"><label class="form-label">Шинэ нэвтрэх нэр</label><div class="input-icon-wrap"><i class="fas fa-user input-icon"></i><input type="text" class="form-input" id="newUsername" placeholder="Шинэ нэвтрэх нэр (хоосон = өөрчлөхгүй)"></div></div>
+          <div class="form-group"><label class="form-label">Шинэ нууц үг</label><div class="input-icon-wrap"><i class="fas fa-lock input-icon"></i><input type="password" class="form-input" id="newPassword" placeholder="Шинэ нууц үг (хоосон = өөрчлөхгүй)"></div></div>
+          <div class="form-group"><label class="form-label">Нууц үг давтах</label><div class="input-icon-wrap"><i class="fas fa-lock input-icon"></i><input type="password" class="form-input" id="newPassword2" placeholder="Нууц үгийг давтна уу"></div></div>
+          <div class="form-group"><label class="form-label">Одоогийн нууц үг (баталгаажуулах)</label><div class="input-icon-wrap"><i class="fas fa-key input-icon"></i><input type="password" class="form-input" id="currentPassword" placeholder="Одоогийн нууц үгийг оруулна уу"></div></div>
+          <button class="btn btn-primary" onclick="changeCredentials()"><i class="fas fa-save"></i> Хадгалах</button>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="sec-settings" class="hidden">
+        <div class="section-head"><h2>Тохиргоо</h2><p>Системийн үндсэн тохиргоо</p></div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:480px;">
+          <div class="form-group"><label class="form-label">Имэйл хаяг</label><input type="email" class="form-input" value="info@nexcargo.mn"></div>
+          <div class="form-group"><label class="form-label">Утасны дугаар</label><input type="text" class="form-input" value="+976 7777-8888"></div>
+          <div class="form-group"><label class="form-label">Хаяг</label><textarea class="form-input form-textarea">Улаанбаатар хот, Чингэлтэй дүүрэг</textarea></div>
+          <button class="btn btn-primary" onclick="notify('Тохиргоо хадгалагдлаа!','success')"><i class="fas fa-save"></i> Хадгалах</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay hidden" id="editModal">
+  <div class="modal">
+    <div class="modal-head"><h3><i class="fas fa-edit" style="color:var(--blue)"></i> Илгээмж засах</h3><button class="modal-close" onclick="closeModal('editModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="eTrak">
+      <div class="form-row-2 edit-grid">
+        <div class="form-group"><label class="form-label">Трак дугаар</label><input type="text" class="form-input" id="eTrackNum" readonly style="opacity:0.6;"></div>
+        <div class="form-group"><label class="form-label">Статус</label><select class="form-input form-select" id="eStatus"><option>Бэлдэж байна</option><option>Агуулахад ирсэн</option><option>Тээвэрлэлтийн дундах</option><option>Агаарын тээвэр</option><option>Гааль бүрдүүлэлт</option><option>Орон нутгийн хүргэлт</option><option>Хүргэгдсэн</option></select></div>
+        <div class="form-group"><label class="form-label">Салбар</label><select class="form-input form-select" id="eBranch"><option value="">-- Салбар --</option></select></div>
+        <div class="form-group"><label class="form-label">Илгээгчийн нэр</label><input type="text" class="form-input" id="eSender"></div>
+        <div class="form-group"><label class="form-label">Илгээгчийн утас</label><input type="text" class="form-input" id="eSenderPhone"></div>
+        <div class="form-group"><label class="form-label">Хүлээн авагч</label><input type="text" class="form-input" id="eReceiver"></div>
+        <div class="form-group"><label class="form-label">Хүлээн авагчийн утас</label><input type="text" class="form-input" id="eReceiverPhone"></div>
+        <div class="form-group"><label class="form-label">Гарах байршил</label><input type="text" class="form-input" id="eFrom"></div>
+        <div class="form-group"><label class="form-label">Очих байршил</label><input type="text" class="form-input" id="eTo"></div>
+        <div class="form-group"><label class="form-label">Одоогийн байршил</label><input type="text" class="form-input" id="eLocation"></div>
+        <div class="form-group"><label class="form-label">Жин (кг)</label><input type="number" class="form-input" id="eWeight"></div>
+        <div class="form-group"><label class="form-label">Хэмжээ</label><input type="text" class="form-input" id="eDimensions"></div>
+        <div class="form-group"><label class="form-label">Бараа нэр</label><input type="text" class="form-input" id="eGoods"></div>
+        <div class="form-group"><label class="form-label">Илгээсэн огноо</label><input type="date" class="form-input" id="eDate"></div>
+        <div class="form-group"><label class="form-label">Очих огноо</label><input type="date" class="form-input" id="eDelivery"></div>
+        <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Тэмдэглэл</label><textarea class="form-input form-textarea" id="eNote" style="min-height:65px;"></textarea></div>
+        <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Шинэ статус бичлэг нэмэх</label><input type="text" class="form-input" id="eNewEvent" placeholder="Жишээ: Улаанбаатарт ирлээ..."></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-secondary" onclick="closeModal('editModal')">Болих</button><button class="btn btn-primary" onclick="saveEdit()"><i class="fas fa-save"></i> Хадгалах</button></div>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="modal-overlay hidden" id="viewModal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-head"><h3><i class="fas fa-eye" style="color:var(--blue)"></i> Илгээмжийн дэлгэрэнгүй</h3><button class="modal-close" onclick="closeModal('viewModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" id="viewModalBody"></div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay hidden" id="deleteModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-head"><h3><i class="fas fa-trash" style="color:var(--red)"></i> Устгах</h3><button class="modal-close" onclick="closeModal('deleteModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" style="text-align:center;padding:28px;">
+      <div style="font-size:2.8rem;margin-bottom:14px;">🗑️</div>
+      <h4 style="margin-bottom:8px;">Та устгахдаа итгэлтэй байна уу?</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">Энэ үйлдлийг буцаах боломжгүй</p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-secondary" onclick="closeModal('deleteModal')">Болих</button><button class="btn btn-danger" id="confirmDeleteBtn"><i class="fas fa-trash"></i> Устгах</button></div>
+  </div>
+</div>
+
+<!-- KICK MODAL -->
+<div class="modal-overlay hidden" id="kickModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head"><h3><i class="fas fa-ban" style="color:var(--red)"></i> Утас хаах</h3><button class="modal-close" onclick="closeModal('kickModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <p style="color:var(--text2);margin-bottom:16px;font-size:0.88rem;">Энэ утасны дугаараас хийх хайлтыг хориглох уу?</p>
+      <div class="form-group"><label class="form-label">Утасны дугаар</label><input type="text" class="form-input" id="kickPhoneInput" placeholder="99001122"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-secondary" onclick="closeModal('kickModal')">Болих</button><button class="btn btn-danger" onclick="doKickPhone()"><i class="fas fa-ban"></i> Хаах</button></div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// 🔐 АЮУЛГҮЙ НЭВТРЭЛТ — SHA-256 HASH
+// Нэвтрэх нэр: NexCargoAdmin2026
+// Нууц үг: kJ9#pL2$mX8@vN5&qR3^wY7*zA1!bC4%dF6(gH0)
+// ================================================================
+const DEF_USER='NexCargoAdmin2026';
+const DEF_PASS='kJ9#pL2$mX8@vN5&qR3^wY7*zA1!bC4%dF6(gH0)';
+const MAX_ATT=5,LOCK_MIN=15,SESS_H=8;
+let loginAttempts=parseInt(sessionStorage.getItem('nx_att')||'0');
+let lockUntil=parseInt(sessionStorage.getItem('nx_lock')||'0');
+let lockTmrIv=null;
+
+async function sha256(t){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function initAuth(){
+  if(!localStorage.getItem('nx_uhash')) localStorage.setItem('nx_uhash',await sha256(DEF_USER));
+  if(!localStorage.getItem('nx_phash')) localStorage.setItem('nx_phash',await sha256(DEF_PASS));
+}
+function isLocked(){return Date.now()<lockUntil;}
+function recordFail(){
+  loginAttempts++;sessionStorage.setItem('nx_att',loginAttempts);
+  if(loginAttempts>=MAX_ATT){lockUntil=Date.now()+LOCK_MIN*60000;sessionStorage.setItem('nx_lock',lockUntil);startLockTimer();}
+}
+function resetAttempts(){loginAttempts=0;lockUntil=0;sessionStorage.removeItem('nx_att');sessionStorage.removeItem('nx_lock');}
+function startLockTimer(){
+  clearInterval(lockTmrIv);
+  const tEl=document.getElementById('lockTimer'),btn=document.getElementById('lockBtn');
+  if(btn){btn.disabled=true;}
+  lockTmrIv=setInterval(()=>{
+    const rem=lockUntil-Date.now();
+    if(rem<=0){clearInterval(lockTmrIv);if(tEl)tEl.textContent='';if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-unlock-alt"></i> Нэвтрэх';}const a=document.getElementById('lockAttempts');if(a)a.textContent='';resetAttempts();}
+    else{const m=Math.floor(rem/60000),s=Math.floor((rem%60000)/1000);if(tEl)tEl.textContent=`⏱ ${m}:${String(s).padStart(2,'0')} дараа дахин оролдоно уу`;}
+  },1000);
+}
+function checkSession(){const e=localStorage.getItem('nx_sess');return e&&Date.now()<parseInt(e);}
+function createSession(){localStorage.setItem('nx_sess',Date.now()+SESS_H*3600000);}
+function destroySession(){localStorage.removeItem('nx_sess');}
+
+async function doSecureLogin(){
+  if(isLocked()){startLockTimer();return;}
+  const u=document.getElementById('lockUser').value.trim();
+  const p=document.getElementById('lockPass').value;
+  const aEl=document.getElementById('lockAttempts');
+  const btn=document.getElementById('lockBtn');
+  if(!u||!p){if(aEl)aEl.textContent='⚠️ Нэвтрэх нэр болон нууц үгийг оруулна уу';return;}
+  if(btn){btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner" style="animation:spin 1s linear infinite;display:inline-block;"></i> Шалгаж байна...';}
+  const uh=await sha256(u),ph=await sha256(p);
+  if(uh===localStorage.getItem('nx_uhash')&&ph===localStorage.getItem('nx_phash')){
+    resetAttempts();createSession();
+    document.getElementById('lockScreen').classList.add('hidden');
+    notify('Амжилттай нэвтэрлээ! 🎉','success');
+    document.getElementById('sidebarUsername').textContent=u;
+    showPage('adminPage');updateDashboard();
+  } else {
+    recordFail();
+    const left=MAX_ATT-loginAttempts;
+    if(isLocked()){if(aEl)aEl.textContent=`🔒 ${LOCK_MIN} минут хаагдлаа.`;startLockTimer();}
+    else{if(aEl)aEl.textContent=`❌ Буруу мэдээлэл. ${left} оролдлого үлдлээ.`;}
+    document.getElementById('lockPass').value='';
+    document.getElementById('lockPass').style.borderColor='var(--red)';
+    setTimeout(()=>{document.getElementById('lockPass').style.borderColor='';},2000);
+    if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-unlock-alt"></i> Нэвтрэх';}
+  }
+}
+function togglePassView(){
+  const i=document.getElementById('lockPass'),e=document.getElementById('toggleEye');
+  if(i.type==='password'){i.type='text';if(e){e.className='fas fa-eye-slash';e.style.color='var(--blue2)';}}
+  else{i.type='password';if(e){e.className='fas fa-eye';e.style.color='var(--text3)';}}
+}
+async function changeCredentials(){
+  const nU=document.getElementById('newUsername').value.trim();
+  const nP=document.getElementById('newPassword').value;
+  const nP2=document.getElementById('newPassword2').value;
+  const cP=document.getElementById('currentPassword').value;
+  if(!cP){notify('Одоогийн нууц үгийг оруулна уу!','error');return;}
+  if(await sha256(cP)!==localStorage.getItem('nx_phash')){notify('Одоогийн нууц үг буруу!','error');return;}
+  if(nP&&nP!==nP2){notify('Шинэ нууц үг таарахгүй байна!','error');return;}
+  if(nU){localStorage.setItem('nx_uhash',await sha256(nU));document.getElementById('sidebarUsername').textContent=nU;notify('Нэвтрэх нэр өөрчлөгдлөө!','success');}
+  if(nP){localStorage.setItem('nx_phash',await sha256(nP));notify('Нууц үг өөрчлөгдлөө!','success');}
+  ['newUsername','newPassword','newPassword2','currentPassword'].forEach(id=>{document.getElementById(id).value='';});
+}
+
+// ================================================================
+// DATA
+// ================================================================
+let shipments=[],branches=[],filteredShipments=[],blockedPhones=[];
+let currentPage=1;const perPage=10;
+let searchMode='track';
+
+const STATUS_MAP={
+  'Бэлдэж байна':         {pct:5,  color:'blue',   icon:'fas fa-box'},
+  'Агуулахад ирсэн':      {pct:20, color:'purple',  icon:'fas fa-warehouse'},
+  'Тээвэрлэлтийн дундах': {pct:45, color:'cyan',    icon:'fas fa-truck'},
+  'Агаарын тээвэр':       {pct:60, color:'yellow',  icon:'fas fa-plane'},
+  'Гааль бүрдүүлэлт':    {pct:75, color:'orange',  icon:'fas fa-file-alt'},
+  'Орон нутгийн хүргэлт': {pct:90, color:'blue',    icon:'fas fa-motorcycle'},
+  'Хүргэгдсэн':           {pct:100,color:'green',   icon:'fas fa-check-double'},
+};
+const STO=Object.keys(STATUS_MAP);
+
+function fmt(d){const dt=new Date(d),p=n=>String(n).padStart(2,'0');return `${dt.getFullYear()}.${p(dt.getMonth()+1)}.${p(dt.getDate())} ${p(dt.getHours())}:${p(dt.getMinutes())}`;}
+function fmtD(s){if(!s)return'-';const d=new Date(s);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;}
+function loadData(){
+  shipments=JSON.parse(localStorage.getItem('nx_data')||'[]');
+  branches=JSON.parse(localStorage.getItem('nx_branches')||'[]');
+  blockedPhones=JSON.parse(localStorage.getItem('nx_blocked')||'[]');
+  filteredShipments=[...shipments];
+}
+function saveData(){localStorage.setItem('nx_data',JSON.stringify(shipments));}
+function saveBranches(){localStorage.setItem('nx_branches',JSON.stringify(branches));}
+
+function initSample(){
+  if(localStorage.getItem('nx_v4'))return;
+  const t=new Date(),fd=d=>new Date(d).toISOString().split('T')[0];
+  localStorage.setItem('nx_branches',JSON.stringify(['Улаанбаатар салбар','Дархан салбар','Эрдэнэт салбар','Баянхонгор салбар','Замын-Үүд салбар']));
+  const s=[
+    {trak:'TRK250531001',branch:'Улаанбаатар салбар',sender:'Болд Батжаргал',senderPhone:'99001122',receiver:'Нямгэрэл Оюунбаатар',receiverPhone:'88998877',from:'Улаанбаатар, Монгол',to:'Бээжин, Хятад',location:'Улаанбаатар нисэх онгоцны буудал',status:'Тээвэрлэлтийн дундах',date:fd(t),delivery:fd(new Date(t.getTime()+5*864e5)),weight:'2.5',dimensions:'30x20x15 см',goods:'Цахилгаан бараа',note:'Болгоомжтой',img:'',events:[{time:fmt(t),text:'Улаанбаатарт хүлээн авлаа'}]},
+    {trak:'TRK250531002',branch:'Дархан салбар',sender:'Энхтуяа Дамдин',senderPhone:'99112233',receiver:'Мөнхбаяр Цэрэн',receiverPhone:'88776655',from:'Дархан, Монгол',to:'Сеул, Солонгос',location:'Инчон нисэх буудал',status:'Гааль бүрдүүлэлт',date:fd(new Date(t.getTime()-2*864e5)),delivery:fd(new Date(t.getTime()+3*864e5)),weight:'1.2',dimensions:'20x15x10 см',goods:'Хувцас',note:'',img:'',events:[{time:fmt(t),text:'Инчон гаалинд ирлээ'},{time:fmt(new Date(t.getTime()-864e5)),text:'Агаарын замаар тээвэрлэгдэж байна'}]},
+    {trak:'TRK250530003',branch:'Эрдэнэт салбар',sender:'Галбаатар Нямсүрэн',senderPhone:'99334455',receiver:'Уянга Содномдорж',receiverPhone:'88554433',from:'Эрдэнэт, Монгол',to:'Токио, Япон',location:'Нарита нисэх буудал',status:'Орон нутгийн хүргэлт',date:fd(new Date(t.getTime()-4*864e5)),delivery:fd(new Date(t.getTime()+864e5)),weight:'3.8',dimensions:'40x30x20 см',goods:'Электроник',note:'Яаралтай',img:'',events:[{time:fmt(t),text:'Токиод хүргэлт хийж байна'},{time:fmt(new Date(t.getTime()-864e5)),text:'Гааль бүрдүүлэлт дууслаа'}]},
+    {trak:'TRK250529004',branch:'Замын-Үүд салбар',sender:'Дэлгэрмаа Батсайхан',senderPhone:'99556677',receiver:'Оргил Дулмаа',receiverPhone:'88332211',from:'Замын-Үүд, Монгол',to:'Эрээн, Хятад',location:'Эрээн, Хятад',status:'Хүргэгдсэн',date:fd(new Date(t.getTime()-6*864e5)),delivery:fd(new Date(t.getTime()-864e5)),weight:'5.0',dimensions:'50x40x30 см',goods:'Аж үйлдвэрийн бараа',note:'',img:'',events:[{time:fmt(new Date(t.getTime()-864e5)),text:'Хүргэлт амжилттай дууслаа'}]},
+    {trak:'TRK250529005',branch:'Баянхонгор салбар',sender:'Мэргэн Пүрэвдорж',senderPhone:'99778899',receiver:'Солонго Баярмаа',receiverPhone:'88110022',from:'Сеул, Солонгос',to:'Улаанбаатар, Монгол',location:'Улаанбаатарт хүлээгдэж байна',status:'Агаарын тээвэр',date:fd(new Date(t.getTime()-3*864e5)),delivery:fd(new Date(t.getTime()+2*864e5)),weight:'2.1',dimensions:'25x20x12 см',goods:'Гоо сайхны бүтээгдэхүүн',note:'',img:'',events:[{time:fmt(t),text:'Агаарын замаар тээвэрлэгдэж байна'}]},
+  ];
+  localStorage.setItem('nx_data',JSON.stringify(s));
+  localStorage.setItem('nx_v4','1');
+}
+
+// ================================================================
+// SITE SETTINGS
+// ================================================================
+function loadSiteSettings(){
+  const ss=JSON.parse(localStorage.getItem('nx_site')||'{}');
+  const name=ss.companyName||'NexCargo';
+  ['trackLogoName','sidebarLogoName','lockLogoName'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=name;});
+  const ll=document.getElementById('loaderLogoText');if(ll)ll.innerHTML=`<i class="fas fa-cube"></i> ${name}`;
+  document.title=name+' - Олон улсын ачаа тээвэр';
+  const hd=document.getElementById('trackHeroDesc');if(hd&&ss.heroDesc)hd.textContent=ss.heroDesc;
+  for(let i=0;i<4;i++){
+    const t=document.getElementById(`fc${i}t`),d=document.getElementById(`fc${i}d`);
+    if(t&&ss[`fc${i}t`])t.textContent=ss[`fc${i}t`];
+    if(d&&ss[`fc${i}d`])d.textContent=ss[`fc${i}d`];
+  }
+}
+function loadSiteSettingsForm(){
+  const ss=JSON.parse(localStorage.getItem('nx_site')||'{}');
+  const g=id=>document.getElementById(id);
+  if(g('setCompanyName'))g('setCompanyName').value=ss.companyName||'NexCargo';
+  if(g('setHeroDesc'))g('setHeroDesc').value=ss.heroDesc||'Таны ачааны байршил болон төлөвийг бодит цагт хянах боломжтой';
+  for(let i=0;i<4;i++){
+    if(g(`fc${i}tIn`))g(`fc${i}tIn`).value=ss[`fc${i}t`]||(g(`fc${i}t`)?g(`fc${i}t`).textContent:'');
+    if(g(`fc${i}dIn`))g(`fc${i}dIn`).value=ss[`fc${i}d`]||(g(`fc${i}d`)?g(`fc${i}d`).textContent:'');
+  }
+}
+function saveSiteSettings(){
+  const g=id=>document.getElementById(id);
+  const ss={companyName:(g('setCompanyName').value.trim())||'NexCargo',heroDesc:g('setHeroDesc').value.trim()};
+  for(let i=0;i<4;i++){ss[`fc${i}t`]=g(`fc${i}tIn`).value.trim();ss[`fc${i}d`]=g(`fc${i}dIn`).value.trim();}
+  localStorage.setItem('nx_site',JSON.stringify(ss));loadSiteSettings();notify('Сайтын тохиргоо хадгалагдлаа!','success');
+}
+
+// ================================================================
+// NAV
+// ================================================================
+function showPage(id){['lockScreen','trackPage','adminPage'].forEach(p=>{const el=document.getElementById(p);if(el)el.classList.add('hidden');});const el=document.getElementById(id);if(el)el.classList.remove('hidden');}
+function goToTrack(){showPage('trackPage');document.getElementById('trackResult').innerHTML='';}
+function goToLockScreen(){
+  showPage('lockScreen');
+  ['lockUser','lockPass'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const a=document.getElementById('lockAttempts');if(a)a.textContent='';
+  const t=document.getElementById('lockTimer');if(t)t.textContent='';
+  if(isLocked())startLockTimer();
+  setTimeout(()=>{const u=document.getElementById('lockUser');if(u)u.focus();},100);
+}
+function doLogout(){destroySession();notify('Системээс гарлаа','info');goToTrack();}
+
+// ================================================================
+// SEARCH
+// ================================================================
+function switchSearchTab(mode){
+  searchMode=mode;
+  document.getElementById('tabTrack').classList.toggle('active',mode==='track');
+  document.getElementById('tabPhone').classList.toggle('active',mode==='phone');
+  const inp=document.getElementById('searchInput');
+  inp.placeholder=mode==='track'?'Трак дугаараа оруулна уу...':'Утасны дугаараа оруулна уу...';
+  inp.value='';document.getElementById('trackResult').innerHTML='';
+}
+function doSearch(){
+  loadData();
+  const q=document.getElementById('searchInput').value.trim();
+  if(!q){notify('Хайх дугаараа оруулна уу!','error');return;}
+  if(searchMode==='phone'&&blockedPhones.includes(q)){
+    document.getElementById('trackResult').innerHTML=`<div class="result-card"><div class="empty-state"><i class="fas fa-ban" style="color:var(--red)"></i><p style="color:var(--red);">Энэ утасны дугаар хаагдсан байна.</p></div></div>`;return;
+  }
+  const found=searchMode==='track'
+    ?shipments.filter(s=>s.trak.toLowerCase()===q.toLowerCase())
+    :shipments.filter(s=>s.senderPhone===q||s.receiverPhone===q);
+  const res=document.getElementById('trackResult');
+  if(!found.length){res.innerHTML=`<div class="result-card"><div class="empty-state"><i class="fas fa-search-minus"></i><p>Илгээмж олдсонгүй.<br><small>Дугаараа зөв оруулсан эсэхийг шалгана уу</small></p></div></div>`;notify('Илгээмж олдсонгүй','error');return;}
+  if(found.length===1){res.innerHTML=renderTrack(found[0]);}
+  else{
+    let h=`<div class="result-card"><div class="result-card-title"><i class="fas fa-list"></i> ${found.length} илгээмж олдлоо</div>`;
+    found.forEach(s=>{
+      const st=STATUS_MAP[s.status]||STATUS_MAP['Бэлдэж байна'];
+      h+=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color 0.2s;" onclick="showSingle('${s.trak}')" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div><div style="font-weight:700;font-size:0.92rem;">${s.trak}</div><div style="font-size:0.8rem;color:var(--text2);">${s.from||''} → ${s.to||''}</div>${s.branch?`<div style="font-size:0.75rem;color:var(--blue2);margin-top:3px;"><i class="fas fa-building"></i> ${s.branch}</div>`:''}</div>
+          <span class="badge badge-${st.color}"><i class="${st.icon}"></i> ${s.status}</span>
+        </div>
+        <div style="font-size:0.75rem;color:var(--text3);margin-top:7px;">Огноо: ${fmtD(s.date)} | Жин: ${s.weight||'-'} кг</div>
+      </div>`;
+    });
+    h+=`</div>`;res.innerHTML=h;
+  }
+  notify('Илгээмж олдлоо!','success');
+}
+function showSingle(trak){loadData();const s=shipments.find(x=>x.trak===trak);if(s)document.getElementById('trackResult').innerHTML=renderTrack(s);}
+
+function renderTrack(s){
+  const st=STATUS_MAP[s.status]||STATUS_MAP['Бэлдэж байна'];
+  const pct=st.pct;
+  const cm={blue:'#6366f1',purple:'#a855f7',cyan:'#06b6d4',green:'#10b981',orange:'#f59e0b',yellow:'#eab308'};
+  const clr=cm[st.color]||'#6366f1';
+  const ci=STO.indexOf(s.status);
+  let tl='<div class="timeline">';
+  (s.events||[]).forEach((ev,i)=>{tl+=`<div class="tl-item"><div class="tl-dot ${i===0?'active':'done'}"><i class="fas fa-${i===0?'circle':'check'}" style="font-size:0.45rem;color:#fff;"></i></div><div class="tl-content"><h4>${ev.text}</h4><div class="tl-time"><i class="fas fa-clock"></i> ${ev.time}</div></div></div>`;});
+  STO.forEach((st2,i)=>{if(i>ci)tl+=`<div class="tl-item"><div class="tl-dot" style="opacity:0.35;"></div><div class="tl-content" style="opacity:0.4;"><h4>${st2}</h4><div class="tl-time">Хүлээгдэж байна...</div></div></div>`;});
+  tl+='</div>';
+  return `
+  <div class="result-card">
+    <div class="status-hero">
+      <div class="status-icon-big" style="background:${clr}22;color:${clr};"><i class="${st.icon}"></i></div>
+      <div class="status-info">
+        <div class="badge badge-${st.color}" style="margin-bottom:8px;"><i class="${st.icon}"></i> ${s.status}</div>
+        <h2>${s.from||''} → ${s.to||''}</h2>
+        <p><i class="fas fa-map-marker-alt" style="color:var(--red)"></i> ${s.location||'-'}</p>
+        ${s.branch?`<p style="color:var(--blue2);font-size:0.82rem;margin-top:4px;"><i class="fas fa-building"></i> ${s.branch}</p>`:''}
+        <div class="track-num"><i class="fas fa-barcode"></i> ${s.trak}</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span><i class="fas fa-map-pin"></i> Хүргэлтийн явц</span><span>${pct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:7px;">${STO.map((st2,i)=>`<div style="flex:1;text-align:center;" title="${st2}"><div style="width:7px;height:7px;border-radius:50%;background:${i<=ci?clr:'var(--border)'};margin:0 auto 2px;"></div></div>`).join('')}</div>
+    </div>
+  </div>
+  <div class="result-card">
+    <div class="result-card-title"><i class="fas fa-info-circle"></i> Ачааны мэдээлэл</div>
+    <div class="info-grid">
+      <div class="info-item"><div class="info-item-label"><i class="fas fa-user"></i> Илгээгч</div><div class="info-item-value">${s.sender||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label"><i class="fas fa-phone"></i> Илгээгчийн утас</div><div class="info-item-value">${s.senderPhone||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label"><i class="fas fa-user-check"></i> Хүлээн авагч</div><div class="info-item-value">${s.receiver||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label"><i class="fas fa-phone"></i> Хүлээн авагчийн утас</div><div class="info-item-value">${s.receiverPhone||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label"><i class="fas fa-building"></i> Салбар</div><div class="info-item-value" style="color:var(--blue2);">${s.branch||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label"><i class="fas fa-weight"></i> Жин</div><div class="info-item-value">${s.weight||'-'} кг</div></div>
+      <div class="info-item"><div class="info-item-label"><i class="fas fa-ruler-combined"></i> Хэмжээ</div><div class="info-item-value">${s.dimensions||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label"><i class="fas fa-box-open"></i> Бараа</div><div class="info-item-value">${s.goods||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label"><i class="fas fa-calendar"></i> Илгээсэн</div><div class="info-item-value">${fmtD(s.date)}</div></div>
+      <div class="info-item"><div class="info-item-label"><i class="fas fa-calendar-check"></i> Очих огноо</div><div class="info-item-value" style="color:var(--green);">${fmtD(s.delivery)}</div></div>
+      ${s.note?`<div class="info-item" style="grid-column:1/-1;"><div class="info-item-label"><i class="fas fa-sticky-note"></i> Тэмдэглэл</div><div class="info-item-value">${s.note}</div></div>`:''}
+    </div>
+  </div>
+  <div class="result-card"><div class="result-card-title"><i class="fas fa-history"></i> Хүргэлтийн түүх</div>${tl}</div>
+  ${s.img?`<div class="result-card"><div class="result-card-title"><i class="fas fa-image"></i> Ачааны зураг</div><img src="${s.img}" class="cargo-img"></div>`:''}`;
+}
+
+// ================================================================
+// ADMIN SECTIONS
+// ================================================================
+function showSection(sec){
+  ['dashboard','shipments','add','branches','status','customers','reports','sitesettings','security','settings'].forEach(s=>{
+    const el=document.getElementById('sec-'+s);if(el)el.classList.toggle('hidden',s!==sec);
+  });
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const titles={dashboard:'Хяналтын самбар',shipments:'Илгээмжүүд',add:'Илгээмж нэмэх',branches:'Салбар удирдах',status:'Статус удирдах',customers:'Хэрэглэгчид',reports:'Тайлан',sitesettings:'Сайтын тохиргоо',security:'Нэвтрэх мэдээлэл',settings:'Тохиргоо'};
+  const tt=document.getElementById('topbarTitle');if(tt)tt.textContent=titles[sec]||'';
+  closeSidebar();loadData();
+  if(sec==='dashboard')updateDashboard();
+  if(sec==='shipments'){filteredShipments=[...shipments];currentPage=1;renderShipTable();populateBranchFilter();}
+  if(sec==='branches')renderBranchTable();
+  if(sec==='customers')renderCustomers();
+  if(sec==='reports')updateReports();
+  if(sec==='sitesettings')loadSiteSettingsForm();
+  if(sec==='add'){populateBranchSelects();const t=new Date();document.getElementById('fDate').value=t.toISOString().split('T')[0];document.getElementById('fDelivery').value=new Date(t.getTime()+7*864e5).toISOString().split('T')[0];}
+}
+
+// DASHBOARD
+function updateDashboard(){
+  loadData();
+  document.getElementById('statTotal').textContent=shipments.length;
+  document.getElementById('statActive').textContent=shipments.filter(s=>['Тээвэрлэлтийн дундах','Агаарын тээвэр'].includes(s.status)).length;
+  document.getElementById('statDone').textContent=shipments.filter(s=>s.status==='Хүргэгдсэн').length;
+  document.getElementById('statWait').textContent=shipments.filter(s=>['Бэлдэж байна','Агуулахад ирсэн'].includes(s.status)).length;
+  document.getElementById('navBadge').textContent=shipments.length;
+  renderWeekChart();renderDonut();renderRecentTable();
+}
+function renderWeekChart(){
+  const days=['Да','Мя','Лх','Пү','Ба','Бя','Ня'],vals=[12,19,15,25,22,18,28],max=Math.max(...vals);
+  const c=document.getElementById('weekChart'),l=document.getElementById('weekLabels');if(!c||!l)return;
+  c.innerHTML='';l.innerHTML='';
+  vals.forEach((v,i)=>{
+    const p=Math.round(v/max*100);
+    c.innerHTML+=`<div class="chart-bar-wrap"><div class="chart-bar" style="height:${p}%;"></div></div>`;
+    l.innerHTML+=`<div style="flex:1;text-align:center;font-size:0.62rem;color:var(--text3);">${days[i]}</div>`;
+  });
+}
+function renderDonut(){
+  const colors=['#6366f1','#a855f7','#06b6d4','#eab308','#f59e0b','#3b82f6','#10b981'];
+  const counts=STO.map(st=>shipments.filter(s=>s.status===st).length);
+  const total=counts.reduce((a,b)=>a+b,0)||1;
+  const svg=document.getElementById('donutChart'),legend=document.getElementById('donutLegend');if(!svg||!legend)return;
+  let offset=0;const r=45,cx=60,cy=60,circ=2*Math.PI*r;
+  svg.innerHTML='<circle cx="60" cy="60" r="45" fill="none" stroke="var(--border)" stroke-width="18"/>';legend.innerHTML='';
+  counts.forEach((c,i)=>{
+    if(!c)return;
+    const pct=c/total,dash=circ*pct,gap=circ*(1-pct),rot=offset*360-90;
+    svg.innerHTML+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${colors[i]}" stroke-width="18" stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${-circ*offset}" transform="rotate(${rot} ${cx} ${cy})"/>`;
+    legend.innerHTML+=`<div class="legend-item"><div class="legend-dot" style="background:${colors[i]}"></div><span>${STO[i].substring(0,12)}: ${c}</span></div>`;
+    offset+=pct;
+  });
+}
+function renderRecentTable(){
+  const recent=shipments.slice(-5).reverse();
+  const tb=document.getElementById('recentTable');if(!tb)return;
+  if(!recent.length){tb.innerHTML=`<tr><td colspan="6"><div class="empty-state"><i class="fas fa-inbox"></i><p>Илгээмж байхгүй</p></div></td></tr>`;return;}
+  tb.innerHTML=recent.map(s=>{
+    const st=STATUS_MAP[s.status]||STATUS_MAP['Бэлдэж байна'];
+    return `<tr>
+      <td><span style="font-family:monospace;font-size:0.8rem;">${s.trak}</span></td>
+      <td><span class="badge badge-${st.color}"><i class="${st.icon}"></i> ${s.status}</span></td>
+      <td style="color:var(--blue2);font-size:0.8rem;">${s.branch||'-'}</td>
+      <td style="font-size:0.8rem;">${s.location||'-'}</td>
+      <td style="font-size:0.8rem;">${fmtD(s.date)}</td>
+      <td><div class="table-actions">
+        <button class="btn btn-secondary btn-sm btn-icon" onclick="viewShipment('${s.trak}')"><i class="fas fa-eye"></i></button>
+        <button class="btn btn-warning btn-sm btn-icon" onclick="editShipment('${s.trak}')"><i class="fas fa-edit"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// SHIPMENT TABLE
+function populateBranchFilter(){
+  const sel=document.getElementById('branchFilter');if(!sel)return;
+  const cur=sel.value;sel.innerHTML='<option value="">Бүх салбар</option>';
+  branches.forEach(b=>sel.innerHTML+=`<option value="${b}">${b}</option>`);sel.value=cur;
+}
+function populateBranchSelects(){
+  loadData();
+  ['fBranch','eBranch'].forEach(id=>{
+    const sel=document.getElementById(id);if(!sel)return;
+    const cur=sel.value;sel.innerHTML='<option value="">-- Салбар сонгох --</option>';
+    branches.forEach(b=>sel.innerHTML+=`<option value="${b}">${b}</option>`);sel.value=cur;
+  });
+}
+function filterShipments(){
+  const q=document.getElementById('shipSearch').value.toLowerCase();
+  const f=document.getElementById('shipFilter').value;
+  const bf=document.getElementById('branchFilter').value;
+  filteredShipments=shipments.filter(s=>{
+    const mQ=!q||s.trak.toLowerCase().includes(q)||(s.sender||'').toLowerCase().includes(q)||(s.receiver||'').toLowerCase().includes(q)||(s.senderPhone||'').includes(q)||(s.receiverPhone||'').includes(q);
+    return mQ&&(!f||s.status===f)&&(!bf||s.branch===bf);
+  });
+  currentPage=1;renderShipTable();
+}
+function renderShipTable(){
+  const start=(currentPage-1)*perPage,page=filteredShipments.slice(start,start+perPage);
+  const sc=document.getElementById('shipCount');if(sc)sc.textContent=`Нийт ${filteredShipments.length} илгээмж`;
+  const tb=document.getElementById('shipTable');if(!tb)return;
+  if(!page.length){tb.innerHTML=`<tr><td colspan="10"><div class="empty-state"><i class="fas fa-inbox"></i><p>Илгээмж олдсонгүй</p></div></td></tr>`;return;}
+  tb.innerHTML=page.map((s,i)=>{
+    const st=STATUS_MAP[s.status]||STATUS_MAP['Бэлдэж байна'];
+    return `<tr>
+      <td style="color:var(--text3);">${start+i+1}</td>
+      <td><span style="font-family:monospace;font-size:0.78rem;font-weight:600;">${s.trak}</span></td>
+      <td style="font-size:0.78rem;">${s.senderPhone||'-'}</td>
+      <td><span class="badge badge-${st.color}"><i class="${st.icon}"></i> ${s.status}</span></td>
+      <td style="color:var(--blue2);font-size:0.78rem;">${s.branch||'-'}</td>
+      <td style="font-size:0.78rem;">${s.location||'-'}</td>
+      <td style="font-size:0.78rem;">${fmtD(s.date)}</td>
+      <td style="font-size:0.78rem;color:var(--green);">${fmtD(s.delivery)}</td>
+      <td style="font-size:0.78rem;">${s.weight||'-'} кг</td>
+      <td><div class="table-actions">
+        <button class="btn btn-secondary btn-sm btn-icon" onclick="viewShipment('${s.trak}')"><i class="fas fa-eye"></i></button>
+        <button class="btn btn-warning btn-sm btn-icon" onclick="editShipment('${s.trak}')"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="confirmDelete('${s.trak}')"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  renderPag();
+}
+function renderPag(){
+  const total=Math.ceil(filteredShipments.length/perPage);
+  const pg=document.getElementById('shipPagination');if(!pg)return;pg.innerHTML='';if(total<=1)return;
+  const prev=document.createElement('button');prev.className='page-btn';prev.innerHTML='<i class="fas fa-chevron-left"></i>';prev.onclick=()=>{if(currentPage>1){currentPage--;renderShipTable();}};pg.appendChild(prev);
+  for(let i=1;i<=total;i++){
+    if(i===1||i===total||Math.abs(i-currentPage)<=1){const b=document.createElement('button');b.className='page-btn'+(i===currentPage?' active':'');b.textContent=i;b.onclick=(()=>{const p=i;return()=>{currentPage=p;renderShipTable();};})();pg.appendChild(b);}
+    else if(Math.abs(i-currentPage)===2){const sp=document.createElement('span');sp.style.color='var(--text3)';sp.textContent='...';pg.appendChild(sp);}
+  }
+  const next=document.createElement('button');next.className='page-btn';next.innerHTML='<i class="fas fa-chevron-right"></i>';next.onclick=()=>{if(currentPage<total){currentPage++;renderShipTable();}};pg.appendChild(next);
+}
+
+// BRANCHES
+function addBranch(){
+  const inp=document.getElementById('branchNameInput'),name=inp.value.trim();
+  if(!name){notify('Салбарын нэрийг оруулна уу!','error');return;}
+  loadData();if(branches.includes(name)){notify('Энэ нэртэй салбар байна!','error');return;}
+  branches.push(name);saveBranches();inp.value='';renderBranchTable();notify('Салбар нэмэгдлээ!','success');
+}
+function deleteBranch(n){loadData();branches=branches.filter(b=>b!==n);saveBranches();renderBranchTable();notify('Салбар устгагдлаа','info');}
+function renderBranchTable(){
+  loadData();const tb=document.getElementById('branchTable');if(!tb)return;
+  if(!branches.length){tb.innerHTML=`<tr><td colspan="4"><div class="empty-state"><i class="fas fa-map-marker-alt"></i><p>Салбар байхгүй</p></div></td></tr>`;return;}
+  tb.innerHTML=branches.map((b,i)=>{
+    const cnt=shipments.filter(s=>s.branch===b).length;
+    const safe=b.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<tr><td style="color:var(--text3);">${i+1}</td><td style="font-weight:600;">${b}</td><td><span class="badge badge-blue">${cnt} илгээмж</span></td><td><button class="btn btn-danger btn-sm btn-icon" onclick="deleteBranch('${safe}')"><i class="fas fa-trash"></i></button></td></tr>`;
+  }).join('');
+}
+
+// ADD
+function genTrak(){const n=new Date(),p=x=>String(x).padStart(2,'0');return `TRK${n.getFullYear().toString().substr(2)}${p(n.getMonth()+1)}${p(n.getDate())}${String(Math.floor(Math.random()*999)+1).padStart(3,'0')}`;}
+function addShipment(){
+  const trak=(document.getElementById('fTrak').value.trim())||genTrak();
+  loadData();if(shipments.find(s=>s.trak===trak)){notify('Трак дугаар давхардаж байна!','error');return;}
+  const sender=document.getElementById('fSender').value.trim(),receiver=document.getElementById('fReceiver').value.trim();
+  if(!sender||!receiver){notify('Илгээгч болон хүлээн авагчийн нэр оруулна уу!','error');return;}
+  const now=fmt(new Date());
+  const obj={trak,branch:document.getElementById('fBranch').value,sender,senderPhone:document.getElementById('fSenderPhone').value.trim(),receiver,receiverPhone:document.getElementById('fReceiverPhone').value.trim(),from:document.getElementById('fFrom').value.trim(),to:document.getElementById('fTo').value.trim(),location:document.getElementById('fLocation').value.trim(),status:document.getElementById('fStatus').value,date:document.getElementById('fDate').value,delivery:document.getElementById('fDelivery').value,weight:document.getElementById('fWeight').value,dimensions:document.getElementById('fDimensions').value.trim(),goods:document.getElementById('fGoods').value.trim(),note:document.getElementById('fNote').value.trim(),img:document.getElementById('fImg').dataset.b64||'',events:[{time:now,text:`${document.getElementById('fStatus').value} — Бүртгэгдлээ`}]};
+  shipments.unshift(obj);saveData();notify(`${trak} амжилттай нэмэгдлээ!`,'success');clearForm();updateDashboard();
+}
+function clearForm(){
+  ['fTrak','fSender','fSenderPhone','fReceiver','fReceiverPhone','fFrom','fTo','fLocation','fWeight','fDimensions','fGoods','fNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('fStatus').value='Бэлдэж байна';document.getElementById('fBranch').value='';
+  const ip=document.getElementById('imgPreview');if(ip){ip.classList.add('hidden');ip.src='';}
+  const fi=document.getElementById('fImg');if(fi){fi.value='';fi.dataset.b64='';}
+}
+function previewImg(input,pid){
+  if(!input.files[0])return;
+  const r=new FileReader();r.onload=e=>{const img=document.getElementById(pid);if(img){img.src=e.target.result;img.classList.remove('hidden');}input.dataset.b64=e.target.result;};r.readAsDataURL(input.files[0]);
+}
+
+// VIEW/EDIT/DELETE
+function viewShipment(trak){loadData();const s=shipments.find(x=>x.trak===trak);if(!s)return;document.getElementById('viewModalBody').innerHTML=renderTrack(s);openModal('viewModal');}
+function editShipment(trak){
+  loadData();const s=shipments.find(x=>x.trak===trak);if(!s)return;populateBranchSelects();
+  ['eTrak','eTrackNum'].forEach(id=>{document.getElementById(id).value=trak;});
+  document.getElementById('eStatus').value=s.status;document.getElementById('eBranch').value=s.branch||'';
+  document.getElementById('eSender').value=s.sender||'';document.getElementById('eSenderPhone').value=s.senderPhone||'';
+  document.getElementById('eReceiver').value=s.receiver||'';document.getElementById('eReceiverPhone').value=s.receiverPhone||'';
+  document.getElementById('eFrom').value=s.from||'';document.getElementById('eTo').value=s.to||'';
+  document.getElementById('eLocation').value=s.location||'';document.getElementById('eWeight').value=s.weight||'';
+  document.getElementById('eDimensions').value=s.dimensions||'';document.getElementById('eGoods').value=s.goods||'';
+  document.getElementById('eDate').value=s.date||'';document.getElementById('eDelivery').value=s.delivery||'';
+  document.getElementById('eNote').value=s.note||'';document.getElementById('eNewEvent').value='';
+  openModal('editModal');
+}
+function saveEdit(){
+  const trak=document.getElementById('eTrak').value,idx=shipments.findIndex(x=>x.trak===trak);if(idx<0)return;
+  const s=shipments[idx],newSt=document.getElementById('eStatus').value,newEv=document.getElementById('eNewEvent').value.trim(),now=fmt(new Date());
+  if(newSt!==s.status||newEv){s.events=s.events||[];if(newEv)s.events.unshift({time:now,text:newEv});if(newSt!==s.status)s.events.unshift({time:now,text:`Статус өөрчлөгдлөө: ${newSt}`});}
+  s.status=newSt;s.branch=document.getElementById('eBranch').value;s.sender=document.getElementById('eSender').value;s.senderPhone=document.getElementById('eSenderPhone').value;s.receiver=document.getElementById('eReceiver').value;s.receiverPhone=document.getElementById('eReceiverPhone').value;s.from=document.getElementById('eFrom').value;s.to=document.getElementById('eTo').value;s.location=document.getElementById('eLocation').value;s.weight=document.getElementById('eWeight').value;s.dimensions=document.getElementById('eDimensions').value;s.goods=document.getElementById('eGoods').value;s.date=document.getElementById('eDate').value;s.delivery=document.getElementById('eDelivery').value;s.note=document.getElementById('eNote').value;
+  saveData();closeModal('editModal');notify('Амжилттай хадгаллаа!','success');updateDashboard();filterShipments();
+}
+function confirmDelete(trak){document.getElementById('confirmDeleteBtn').onclick=()=>deleteShipment(trak);openModal('deleteModal');}
+function deleteShipment(trak){loadData();shipments=shipments.filter(s=>s.trak!==trak);saveData();filteredShipments=filteredShipments.filter(s=>s.trak!==trak);closeModal('deleteModal');notify('Илгээмж устгагдлаа','info');renderShipTable();updateDashboard();}
+
+// CUSTOMERS
+function renderCustomers(){
+  loadData();const map={};
+  shipments.forEach(s=>{const k=s.senderPhone||s.sender||'?';if(!map[k])map[k]={name:s.sender,phone:s.senderPhone,count:0,last:s.date};map[k].count++;if(s.date>map[k].last)map[k].last=s.date;});
+  const list=Object.values(map),tb=document.getElementById('customerTable');if(!tb)return;
+  if(!list.length){tb.innerHTML=`<tr><td colspan="6"><div class="empty-state"><i class="fas fa-users"></i><p>Хэрэглэгч байхгүй</p></div></td></tr>`;return;}
+  tb.innerHTML=list.map((c,i)=>{
+    const safe=(c.phone||'').replace(/'/g,"\\'");
+    return `<tr><td style="color:var(--text3);">${i+1}</td><td style="font-weight:600;">${c.name||'-'}</td><td style="font-family:monospace;">${c.phone||'-'}</td><td><span class="badge badge-blue">${c.count} илгээмж</span></td><td>${fmtD(c.last)}</td><td><button class="btn btn-danger btn-sm btn-icon" onclick="showKickModal('${safe}')" title="Хаах"><i class="fas fa-ban"></i></button></td></tr>`;
+  }).join('');
+}
+
+// KICK
+function showKickModal(phone){document.getElementById('kickPhoneInput').value=phone;openModal('kickModal');}
+function doKickPhone(){
+  const phone=document.getElementById('kickPhoneInput').value.trim();if(!phone){notify('Утасны дугаар оруулна уу!','error');return;}
+  loadData();if(!blockedPhones.includes(phone)){blockedPhones.push(phone);localStorage.setItem('nx_blocked',JSON.stringify(blockedPhones));}
+  closeModal('kickModal');notify(`${phone} дугаар хаагдлаа!`,'success');
+}
+
+// REPORTS
+function updateReports(){
+  loadData();
+  const w=shipments.reduce((a,s)=>a+(parseFloat(s.weight)||0),0);
+  const rw=document.getElementById('repWeight');if(rw)rw.textContent=w.toFixed(1);
+  const rr=document.getElementById('repRoutes');if(rr)rr.textContent=new Set(shipments.map(s=>`${s.from}→${s.to}`)).size;
+  const rc=document.getElementById('repCustomers');if(rc)rc.textContent=new Set(shipments.map(s=>s.senderPhone||s.sender)).size;
+  const done=shipments.filter(s=>s.status==='Хүргэгдсэн').length;
+  const rrate=document.getElementById('repRate');if(rrate)rrate.textContent=(shipments.length?Math.round(done/shipments.length*100):0)+'%';
+}
+
+// MODALS
+function openModal(id){document.getElementById(id).classList.remove('hidden');document.body.style.overflow='hidden';}
+function closeModal(id){document.getElementById(id).classList.add('hidden');document.body.style.overflow='';}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)closeModal(this.id);}));
+
+// SIDEBAR
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebarOverlay').classList.toggle('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('open');}
+
+// NOTIFICATION
+function notify(msg,type='info'){
+  const icons={success:'fa-check-circle',error:'fa-times-circle',info:'fa-info-circle'};
+  const n=document.getElementById('notif'),el=document.createElement('div');
+  el.className=`notif-item ${type}`;el.innerHTML=`<i class="fas ${icons[type]} notif-icon"></i><span class="notif-text">${msg}</span>`;
+  n.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(110%)';el.style.transition='all 0.3s';setTimeout(()=>el.remove(),300);},3000);
+}
+
+// CLOCK
+function startClock(){
+  function tick(){const n=new Date(),p=x=>String(x).padStart(2,'0');const s=`${n.getFullYear()}.${p(n.getMonth()+1)}.${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;const el=document.getElementById('clockDisplay');if(el)el.textContent=s;}
+  tick();setInterval(tick,1000);
+}
+
+// RESPONSIVE
+function adjustGrids(){
+  const w=window.innerWidth,tc=w>=560?'1fr 1fr':'1fr';
+  const ag=document.getElementById('addFormGrid');if(ag)ag.style.gridTemplateColumns=tc;
+  document.querySelectorAll('.edit-grid,.form-row-2').forEach(el=>{el.style.gridTemplateColumns=tc;});
+}
+window.addEventListener('resize',adjustGrids);
+
+// BOOT
+window.onload=async function(){
+  await initAuth();initSample();loadData();loadSiteSettings();startClock();adjustGrids();
+  let p=0;const fill=document.getElementById('loaderFill');
+  const iv=setInterval(()=>{
+    p+=Math.random()*18+5;
+    if(p>=100){p=100;clearInterval(iv);setTimeout(()=>{document.getElementById('loader').style.display='none';if(checkSession()){showPage('adminPage');updateDashboard();}else{goToTrack();}},300);}
+    if(fill)fill.style.width=p+'%';
+  },80);
+  if(isLocked())startLockTimer();
+};
+</script>
+</body>
+</html>
